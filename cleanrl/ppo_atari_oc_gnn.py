@@ -158,6 +158,11 @@ class Args:
     """number of layers of the edge MLP"""
     num_node_layers: int = 2
     """number of layers of the node MLP"""
+    edge_features: Literal["none", "dist", "delta_dist"] = "none"
+    """pairwise geometry added to every message: none, dist = |p_j - p_i|, delta_dist = (p_j - p_i, |p_j - p_i|);
+    computed from the object centers, absolute coordinates only (no --player-name, no polar coordinates)"""
+    edge_scale: float = 0.0
+    """divide the position differences by this; 0 = auto (1 with --normalize-objects, else 100 pixels)"""
 
     # Wrapper
     player_name: str = ""
