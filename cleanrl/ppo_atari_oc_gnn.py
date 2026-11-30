@@ -264,7 +264,7 @@ if __name__ == "__main__":
             monitor_gym=True,
             save_code=True,
             dir=args.wandb_dir,
-            tags=["ORBiT" if args.player_name != "" else "Transformer", "new", args.env_id]
+            tags=["GNN", "new", args.env_id] + (["ORCA"] if args.player_name != "" else [])
         )
         writer_dir = run.dir
         postfix = dict(url=run.url)
