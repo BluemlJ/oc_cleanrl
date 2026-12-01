@@ -183,6 +183,9 @@ class Args:
     """probability that an object is labeled incorrectly"""
     noise_std: float = 0.0
     """noise added to position and dimensions of objects"""
+    noise_tracked_velocity: bool = True
+    """keep the velocities behind the noise wrapper (TrackedImperfectDetectionWrapper); --no-noise-tracked-velocity uses
+    the old ImperfectDetectionWrapper, which sets all velocities to zero (runs before this field existed)"""
 
     # to be filled in runtime
     batch_size: int = 0
@@ -237,11 +240,14 @@ def make_env(env_id, idx, capture_video, run_dir):
         if (args.detection_failure_probability > 0
                 or args.mislabeling_probability > 0
                 or args.noise_std > 0):
-            env = ocatari_wrappers.ImperfectDetectionWrapper(
+            # velocities from consecutive noisy detections (the old ImperfectDetectionWrapper set them to zero)
+            noise_wrapper = (ocatari_wrappers.TrackedImperfectDetectionWrapper if args.noise_tracked_velocity
+                             else ocatari_wrappers.ImperfectDetectionWrapper)
+            env = noise_wrapper(
                 env,
-                args.detection_failure_probability,
-                args.mislabeling_probability,
-                args.noise_std
+                mislabeling_probability=args.mislabeling_probability,
+                failed_detection_probability=args.detection_failure_probability,
+                noise_std=args.noise_std,
             )
 
         env = OCWrapper(env, args.player_name, type_embedding=args.type_embedding,
